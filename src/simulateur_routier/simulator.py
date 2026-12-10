@@ -1,4 +1,4 @@
-"""Moteur de simulation de trafic routier."""
+"""Moteur de simulation de trafic routier avec gestion des feux."""
 
 from dataclasses import dataclass
 from .models import RoadNetwork
@@ -26,20 +26,30 @@ class TrafficSimulation:
         self.total_distance_m = 0.0
 
     def step(self, dt_seconds: float = 1.0) -> None:
-        """Avance l'ensemble des véhicules d'un pas de temps dt_seconds."""
+        """Avance les véhicules selon l'état des feux puis met à jour les feux."""
         if dt_seconds <= 0:
             raise ValueError("dt_seconds doit être strictement positif.")
         for road_name, road in self.network.roads.items():
             vehicles = self.network.vehicles_on_road(road_name)
-            density = len(vehicles) / road.lanes
-            factor = 0.65 if density >= self.congestion_threshold_per_lane else 1.0
-            effective_limit = road.speed_limit_kmh * factor
-            for vehicle in vehicles:
-                self.total_distance_m += vehicle.advance(
-                    dt_seconds=dt_seconds,
-                    effective_limit_kmh=effective_limit,
-                    road_length_m=road.length_m,
-                )
+            can_move = road.traffic_light.can_pass() if road.traffic_light is not None else True
+
+            if not can_move:
+                for vehicle in vehicles:
+                    vehicle.speed_kmh = 0.0
+            else:
+                density = len(vehicles) / road.lanes
+                factor = 0.65 if density >= self.congestion_threshold_per_lane else 1.0
+                effective_limit = road.speed_limit_kmh * factor
+                for vehicle in vehicles:
+                    self.total_distance_m += vehicle.advance(
+                        dt_seconds=dt_seconds,
+                        effective_limit_kmh=effective_limit,
+                        road_length_m=road.length_m,
+                    )
+
+            if road.traffic_light is not None:
+                road.traffic_light.update(dt_seconds)
+
         self.elapsed_time_s += dt_seconds
 
     def run(self, steps: int = 10, dt_seconds: float = 1.0) -> SimulationResult:

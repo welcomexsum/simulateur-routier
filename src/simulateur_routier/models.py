@@ -1,16 +1,20 @@
 """Modèles de domaine du simulateur routier."""
 
 from dataclasses import dataclass, field
+from typing import Optional
+
+from .traffic_lights import TrafficLight
 
 
 @dataclass
 class Road:
-    """Représente un tronçon routier."""
+    """Représente un tronçon routier éventuellement contrôlé par un feu de circulation."""
 
     name: str
     length_m: float
     speed_limit_kmh: float = 90.0
     lanes: int = 2
+    traffic_light: Optional[TrafficLight] = None
 
     def __post_init__(self) -> None:
         if self.length_m <= 0:
@@ -49,7 +53,7 @@ class Vehicle:
 
 @dataclass
 class RoadNetwork:
-    """Conteneur du réseau routier et des véhicules associés."""
+    """Conteneur du réseau routier, des véhicules et des feux associés."""
 
     roads: dict[str, Road] = field(default_factory=dict)
     vehicles: dict[str, Vehicle] = field(default_factory=dict)
@@ -63,6 +67,11 @@ class RoadNetwork:
         if name not in self.roads:
             raise KeyError(f"Route inconnue : '{name}'.")
         return self.roads[name]
+
+    def set_traffic_light(self, road_name: str, traffic_light: TrafficLight) -> None:
+        """Associe un feu de circulation à une route existante."""
+        road = self.get_road(road_name)
+        road.traffic_light = traffic_light
 
     def add_vehicle(self, vehicle: Vehicle) -> None:
         road = self.get_road(vehicle.road_name)
