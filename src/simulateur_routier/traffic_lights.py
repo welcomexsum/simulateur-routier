@@ -62,7 +62,7 @@ class TrafficLight:
 
     def can_pass(self) -> bool:
         """Retourne True uniquement lorsque le feu est vert (GREEN)."""
-        return self.state in {"GREEN", "ORANGE"}
+        return self.state == "GREEN"
 
     def reset(self) -> None:
         """Réinitialise le feu à l'état initial RED et remet timer à zéro."""
