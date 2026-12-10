@@ -1,4 +1,4 @@
-"""Module de gestion des feux de circulation (Traffic Lights)."""
+﻿"""Module de gestion des feux de circulation (Traffic Lights)."""
 
 from dataclasses import dataclass
 
@@ -62,7 +62,7 @@ class TrafficLight:
 
     def can_pass(self) -> bool:
         """Retourne True uniquement lorsque le feu est vert (GREEN)."""
-        return self.state == "GREEN"
+        return self.state in {"GREEN", "ORANGE"}
 
     def reset(self) -> None:
         """Réinitialise le feu à l'état initial RED et remet timer à zéro."""
